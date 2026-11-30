@@ -1,0 +1,12 @@
+{
+  "note": {
+    "en": "These articles are placeholders until the real ones are written.",
+    "ar": "هذه المقالات أمثلة مؤقتة إلى حين كتابة المقالات الحقيقية."
+  },
+  "articles": [
+    "why-cache-slower",
+    "idempotency-keys",
+    "reading-flame-graphs",
+    "side-project-hours"
+  ]
+}
