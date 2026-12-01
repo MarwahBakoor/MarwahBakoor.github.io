@@ -47,10 +47,6 @@ a{color:inherit}
 .top nav{display:flex;align-items:center;gap:2px 18px;flex-wrap:wrap}
 .top nav a{font-weight:700;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 .mode{width:44px;height:36px;border-radius:18px;border:2.5px solid var(--ink);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
-.tilt{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 13px var(--fb),sans-serif;cursor:pointer}
-.tilt[hidden]{display:none}
-.tilt[aria-pressed=true]{background:var(--blk);color:var(--bi);border-color:var(--bi)}
-.tilt svg{flex:none}
 .lang{min-height:36px;padding:0 14px;border-radius:18px;border:2.5px solid var(--ink);background:var(--blk);color:var(--bi);font:700 14px "Readex Pro",Figtree,sans-serif;cursor:pointer}
 .lang:lang(en){font-family:Figtree,sans-serif}
 @media(hover:hover){.top nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}}
@@ -229,7 +225,6 @@ footer{max-width:1440px;margin:0 auto;padding:clamp(64px,9vw,120px) var(--pad) 3
     <h1 class="sr" data-t="h1"></h1>
     <div class="hero-copy">
       <p class="lede" id="lede"></p>
-      <button class="tilt" id="tilt" aria-pressed="false" hidden><svg width="14" height="18" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1.5" y="1" width="11" height="16" rx="2.5"/><path d="M5.5 14h3"/></svg><span id="tiltLabel"></span></button>
     </div>
     <div class="pit" id="pit1" aria-hidden="true"></div>
   </section>
@@ -333,14 +328,14 @@ const root=document.documentElement;
 const esc=EN.esc;
 
 const UI={
- en:{tilt:'Tilt your phone',tiltOn:'Tilt is on',tiltDenied:'Motion access was blocked',artLoading:'Loading articles\u2026',artErr:'The articles couldn\u2019t load. If you opened this file directly, run it from a local server instead.',artNone:'No articles yet.',progress:'Reading progress',toDark:'Switch to dark mode',toLight:'Switch to light mode',lede:'Software engineer, I guess?',name:'Marwah',title:'Marwah Bakoor',h1:'Marwah Bakoor, software engineer',skills:'Skills I use most',experience:'Where I\u2019ve worked as a software engineer',restack:'Stack it again',towerHint:'Each block is a job. Taller means I stayed longer. Knock the tower over if you like.',education:'Education',builtWith:'Built with',sep:', ',place:'Riyadh, Saudi Arabia',
+ en:{artLoading:'Loading articles\u2026',artErr:'The articles couldn\u2019t load. If you opened this file directly, run it from a local server instead.',artNone:'No articles yet.',progress:'Reading progress',toDark:'Switch to dark mode',toLight:'Switch to light mode',lede:'Software engineer, I guess?',name:'Marwah',title:'Marwah Bakoor',h1:'Marwah Bakoor, software engineer',skills:'Skills I use most',experience:'Where I\u2019ve worked as a software engineer',restack:'Stack it again',towerHint:'Each block is a job. Taller means I stayed longer. Knock the tower over if you like.',education:'Education',builtWith:'Built with',sep:', ',place:'Riyadh, Saudi Arabia',
    writingNote:'These articles are placeholders until the real ones are written.',navLabel:'Main',work:'Work',writing:'Writing',about:'About',contact:'Contact',switchTo:'العربية',switchLang:'ar',
    drop:'Drop it again',grab:'Grab a block. Throw it if you like.',workHint:'Each block is a project. Tap one to open it.',asList:'Show as a list',asBlocks:'Show as blocks',
    copyMail:'Copy email',copied:'Copied',copyFail:'Select the address to copy',copy:'Copy',copyText:'Select to copy',copyright:'© 2026 Marwah Bakoor',
    sample:'Projects, articles and links here are samples to swap for your own.',close:'Close',problem:'Problem',built:'What I built',learned:'What I learned',
    back:'Back',next:'Next article',open:'open details',
    date:d=>`${d.m} ${d.d}, ${d.y}`,mins:n=>`${n} min`,minsRead:n=>`${n} min read`,yearStatus:(y,s)=>`${y}, ${s}`},
- ar:{tilt:'حرّك جوالك',tiltOn:'الإمالة شغّالة',tiltDenied:'تم رفض الوصول للحركة',artLoading:'جارٍ تحميل المقالات\u2026',artErr:'تعذّر تحميل المقالات. إذا فتحت الملف مباشرة، شغّله من خادم محلي.',artNone:'لا توجد مقالات بعد.',progress:'تقدّم القراءة',toDark:'التبديل إلى الوضع الداكن',toLight:'التبديل إلى الوضع الفاتح',lede:'مهندسة برمجيات، ربما؟',name:'مروة',title:'مروة',h1:'مروة، مهندسة برمجيات',skills:'مهارات أستخدمها كثيرًا',experience:'أين عملت كمهندسة برمجيات',restack:'ابنِ البرج من جديد',towerHint:'كل قطعة وظيفة، وكلما طالت القطعة طالت المدة. أسقط البرج إن أحببت.',education:'التعليم',builtWith:'الأدوات',sep:'، ',place:'الرياض، السعودية',
+ ar:{artLoading:'جارٍ تحميل المقالات\u2026',artErr:'تعذّر تحميل المقالات. إذا فتحت الملف مباشرة، شغّله من خادم محلي.',artNone:'لا توجد مقالات بعد.',progress:'تقدّم القراءة',toDark:'التبديل إلى الوضع الداكن',toLight:'التبديل إلى الوضع الفاتح',lede:'مهندسة برمجيات، ربما؟',name:'مروة',title:'مروة',h1:'مروة، مهندسة برمجيات',skills:'مهارات أستخدمها كثيرًا',experience:'أين عملت كمهندسة برمجيات',restack:'ابنِ البرج من جديد',towerHint:'كل قطعة وظيفة، وكلما طالت القطعة طالت المدة. أسقط البرج إن أحببت.',education:'التعليم',builtWith:'الأدوات',sep:'، ',place:'الرياض، السعودية',
    writingNote:'هذه المقالات أمثلة مؤقتة إلى حين كتابة المقالات الحقيقية.',navLabel:'القائمة الرئيسية',work:'العمل',writing:'الكتابة',about:'نبذة',contact:'تواصل',switchTo:'English',switchLang:'en',
    drop:'أسقطها من جديد',grab:'أمسك قطعة وارمِها إن أحببت.',workHint:'كل قطعة مشروع. انقر عليها لتفتحها.',asList:'اعرضها كقائمة',asBlocks:'اعرضها كقطع',
    copyMail:'انسخ البريد',copied:'تم النسخ',copyFail:'حدّد العنوان لنسخه',copy:'نسخ',copyText:'حدّد النص لنسخه',copyright:'© 2026 مروة',
@@ -355,13 +350,12 @@ function Pit(el,opts){
   const M=window.Matter;
   if(!M){el.classList.add('static');if(opts.onTap)el.querySelectorAll('.it').forEach(n=>n.addEventListener('click',()=>opts.onTap(n)));return {drop(){},destroy(){}}}
   const eng=M.Engine.create({enableSleeping:true});
-  let W=0,H=0,walls=[],running=false,raf=0,last=0,acc=0,drag=null,dropped=false,dead=false,ceil=null,spawned=0,lastSpawn=0,lgx=0,lgy=1;
+  let W=0,H=0,walls=[],running=false,raf=0,last=0,acc=0,drag=null,dropped=false,dead=false;
   const items=[...el.querySelectorAll('.it')].map((n,i)=>({el:n,i,w:0,h:0,body:null,tile:n.classList.contains('tile')}));
   const tiles=items.filter(i=>i.tile).length||items.length;
   function build(){
     W=el.clientWidth;H=el.clientHeight;
     if(walls.length)M.Composite.remove(eng.world,walls);
-    if(ceil){M.Composite.remove(eng.world,ceil);ceil=null}
     const t=400;
     walls=[M.Bodies.rectangle(W/2,H+t/2,W+t*2,t,{isStatic:true,friction:.9}),M.Bodies.rectangle(-t/2,H/2-H,t,H*4,{isStatic:true}),M.Bodies.rectangle(W+t/2,H/2-H,t,H*4,{isStatic:true})];
     M.Composite.add(eng.world,walls);
@@ -381,15 +375,11 @@ function Pit(el,opts){
       if(it.body&&it.body.isStatic)M.Body.setStatic(it.body,false);
       if(!it.body){it.body=M.Bodies.rectangle(x,y,it.w,it.h,{chamfer:{radius:Math.min(opts.radius(it),it.h/2-1)},restitution:opts.restitution??.3,friction:opts.friction??.5,frictionAir:.014,density:opts.density,angle:a});M.Composite.add(eng.world,it.body)}
       else{M.Body.setPosition(it.body,{x,y});M.Body.setAngle(it.body,a);M.Body.setVelocity(it.body,{x:pl?0:rand(-1.5,1.5),y:0});M.Body.setAngularVelocity(it.body,pl?0:rand(-.04,.04));M.Sleeping.set(it.body,false)}
-      sync(it);it.el.style.visibility='visible';spawned++;lastSpawn=performance.now()};RM?go():setTimeout(go,k*opts.stagger)});
+      sync(it);it.el.style.visibility='visible'};RM?go():setTimeout(go,k*opts.stagger)});
   }
   function tick(t){
     raf=0;if(!running||dead)return;
     const dt=Math.min(64,t-(last||t));last=t;acc+=dt;let n=0;
-    const gx=TILT.on?TILT.gx:0,gy=TILT.on?TILT.gy:1;eng.gravity.x=gx;eng.gravity.y=gy;
-    if(Math.abs(gx-lgx)+Math.abs(gy-lgy)>.04){lgx=gx;lgy=gy;items.forEach(it=>{if(it.body&&!it.body.isStatic)M.Sleeping.set(it.body,false)})}
-    if(TILT.on&&!ceil&&spawned>=items.length&&t-lastSpawn>1200){ceil=M.Bodies.rectangle(W/2,-200,W+800,400,{isStatic:true});M.Composite.add(eng.world,ceil)}
-    if(!TILT.on&&ceil){M.Composite.remove(eng.world,ceil);ceil=null}
     while(acc>=1000/60&&n<4){M.Engine.update(eng,1000/60);acc-=1000/60;n++}
     items.forEach(it=>{const b=it.body;if(!b||b.isStatic)return;if(b.position.y>H+300||b.position.x<-200||b.position.x>W+200){M.Body.setPosition(b,{x:W/2,y:-it.h-20});M.Body.setVelocity(b,{x:0,y:0})}if(!b.isSleeping||drag)sync(it)});
     raf=requestAnimationFrame(tick);
@@ -462,7 +452,7 @@ function setText(){
   $$('[data-t]').forEach(el=>el.textContent=T[el.dataset.t]);
   $$('[data-t-aria]').forEach(el=>el.setAttribute('aria-label',T[el.dataset.tAria]));
   const lb=$('#lang');lb.textContent=T.switchTo;lb.lang=T.switchLang;lb.setAttribute('aria-label',T.switchLang==='ar'?'اقرأ الموقع بالعربية':'Read the site in English');
-  $('#lede').textContent=T.lede;fitLede();if(typeof TILT!=='undefined'&&$('#tiltLabel'))$('#tiltLabel').textContent=TILT.on?T.tiltOn:T.tilt;if(typeof applyTheme==='function')applyTheme();
+  $('#lede').textContent=T.lede;fitLede();if(typeof applyTheme==='function')applyTheme();
   $('#mail').textContent=C.SITE.email;fitLede();
   $('#crow').innerHTML=`<button class="btn" id="copyMail">${T.copyMail}</button>`+C.SITE.links.map(l=>`<a class="btn ghost" href="${esc(l[1])}">${esc(l[0])}</a>`).join('');
   $('#copyMail').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(C.SITE.email);b.textContent=T.copied}catch(err){b.textContent=T.copyFail}setTimeout(()=>b.textContent=T.copyMail,2200)});
@@ -477,33 +467,6 @@ $('#mode').addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try
 function fitLine(el){el.style.fontSize='';const w=el.scrollWidth,c=el.clientWidth;if(w>c)el.style.fontSize=Math.floor(parseFloat(getComputedStyle(el).fontSize)*c/w*.98)+'px'}
 function fitLede(){fitLine($('#lede'));fitLine($('#mail'))}
 addEventListener('resize',fitLede);if(document.fonts)document.fonts.ready.then(fitLede);
-/* ---------- tilt: device orientation drives gravity ---------- */
-const TILT={on:false,gx:0,gy:1,ok:false};
-function onOrient(e){
-  if(e.beta==null||e.gamma==null)return;TILT.ok=true;
-  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
-  const Gx=Math.sin(g)*Math.cos(b),Gy=-Math.sin(b);
-  const a=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;
-  const sx=Gx*Math.cos(a)-Gy*Math.sin(a),sy=-(Gx*Math.sin(a)+Gy*Math.cos(a));
-  TILT.gx+=(sx-TILT.gx)*.3;TILT.gy+=(sy-TILT.gy)*.3;
-}
-function setTilt(on){
-  TILT.on=on;const b=$('#tilt');b.setAttribute('aria-pressed',on);$('#tiltLabel').textContent=on?T.tiltOn:T.tilt;
-  if(on)addEventListener('deviceorientation',onOrient);else{removeEventListener('deviceorientation',onOrient);TILT.gx=0;TILT.gy=1}
-}
-(function(){
-  const touch=matchMedia('(pointer: coarse)').matches,DOE=window.DeviceOrientationEvent;
-  if(!touch||!DOE||RM)return;
-  const b=$('#tilt');b.hidden=false;$('#tiltLabel').textContent=T.tilt;
-  b.addEventListener('click',()=>{
-    if(TILT.on){setTilt(false);return}
-    if(typeof DOE.requestPermission==='function'){
-      DOE.requestPermission().then(st=>{if(st==='granted')setTilt(true);else $('#tiltLabel').textContent=T.tiltDenied}).catch(()=>{$('#tiltLabel').textContent=T.tiltDenied});
-    }else setTilt(true);
-  });
-  if(typeof DOE.requestPermission!=='function')setTilt(true);
-})();
-
 function buildPits(){
   pits.forEach(p=>p.destroy());
   const letters=lang==='ar'?AR.SITE.tiles:[...EN.SITE.name.toUpperCase()];
