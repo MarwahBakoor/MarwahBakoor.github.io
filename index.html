@@ -14,14 +14,14 @@ document.documentElement.dataset.mode=t}</script>
 /* VOICE: playful, loud, hands-on; creative technology you can touch, in English and Arabic
    IDEA: a toy box of letter blocks; the site is a physics sandbox
    PICTURE: MARWAH / مروة as lilac blocks that fall, stack and can be thrown, tool chips tumbling after
-   COLOUR and TYPE: white paper, black ink, butter yellow #F7ED9A, forest green #15251F, coral #ED6B6F (night: green page, yellow ink, same coral); Dela Gothic One + Figtree, Lalezar + Readex Pro for Arabic
+   COLOUR and TYPE: white paper, black ink, lilac #C4ADFF (night: black page, same lilac); Dela Gothic One + Figtree, Lalezar + Readex Pro for Arabic
    LAYOUT: copy on top, a full-width pit below; projects are blocks in a second pit; writing is a bold list; mirrors for right-to-left */
-:root{color-scheme:light dark;--bg:light-dark(#F7ED9A,#15251F);--ink:light-dark(#15251F,#F7ED9A);--blk:#ED6B6F;--bi:#15251F;--paper:light-dark(#F7ED9A,#15251F);--text:light-dark(#15251F,#F7ED9A);--wash:light-dark(#EEE28A,#1F342B);--pad:clamp(16px,4vw,56px);
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--blk:#C4ADFF;--bi:#000;--paper:light-dark(#fff,#000);--text:light-dark(#000,#f2f2f2);--wash:light-dark(#f3f0fa,#16131d);--pad:clamp(16px,4vw,56px);
   --fd:"Dela Gothic One";--fb:Figtree;--lh:1.55;--dlh:.95}
 :root[lang=ar]{--fd:Lalezar;--fb:"Readex Pro";--lh:1.8;--dlh:1.15}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-html:root[data-mode=light]{color-scheme:light!important;--bg:#F7ED9A;--ink:#15251F;--paper:#F7ED9A;--text:#15251F;--wash:#EEE28A}
-html:root[data-mode=dark]{color-scheme:dark!important;--bg:#15251F;--ink:#F7ED9A;--paper:#15251F;--text:#F7ED9A;--wash:#1F342B}
+html:root[data-mode=light]{color-scheme:light!important;--bg:#fff;--ink:#000;--paper:#fff;--text:#000;--wash:#f3f0fa}
+html:root[data-mode=dark]{color-scheme:dark!important;--bg:#000;--ink:#fff;--paper:#000;--text:#f2f2f2;--wash:#16131d}
 html.theming,html.theming *{transition:background-color .35s,color .35s,border-color .35s!important}
 ::selection{background:var(--blk);color:var(--bi)}
 *{box-sizing:border-box;min-width:0}
@@ -120,7 +120,7 @@ footer{max-width:1440px;margin:0 auto;padding:clamp(64px,9vw,120px) var(--pad) 3
 
 .sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
-.sheet-bg{position:absolute;inset:0;background:rgba(21,37,31,.5);opacity:0;transition:opacity .3s}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .3s}
 .sheet-card{position:relative;width:100%;max-width:620px;max-height:88svh;overflow-y:auto;background:var(--paper);color:var(--text);border-radius:24px 24px 0 0;padding:24px clamp(20px,4vw,36px) 32px;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .sheet.in .sheet-bg{opacity:1}.sheet.in .sheet-card{transform:none}
 .sheet-card h3{font-size:clamp(32px,5vw,52px);margin:10px 0 12px}
@@ -139,8 +139,8 @@ footer{max-width:1440px;margin:0 auto;padding:clamp(64px,9vw,120px) var(--pad) 3
 @media(min-width:700px){.rtop{--S:36px}}
 .rtop .btn{min-height:40px;padding:0 16px;font-size:14px;border:2px solid var(--bi);color:var(--bi);background:none}
 .rtrack{position:sticky;top:60px;z-index:6;height:36px;background:var(--blk);touch-action:none;cursor:pointer}
-.rtrack .rl{position:absolute;left:0;right:0;bottom:0;height:6px;background:color-mix(in srgb,var(--bi) 28%,transparent)}
-.rtrack .rl i{position:absolute;inset:0;background:var(--bi);transform-origin:left;transform:scaleX(var(--p,0))}
+.rtrack .rl{position:absolute;left:0;right:0;bottom:0;height:6px;background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.rtrack .rl i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(var(--p,0))}
 :root[dir=rtl] .rtrack .rl i{transform-origin:right}
 .rblk{position:absolute;left:0;bottom:6px;width:var(--B);height:var(--B);border-radius:22%;background:var(--bg);border:2.5px solid var(--bi);cursor:grab;touch-action:none;will-change:transform;--B:24px}
 .rblk.grab{cursor:grabbing}
