@@ -1,0 +1,19 @@
+{
+  "reads": [
+    {
+      "type": "article",
+      "date": "2026-12-05",
+      "link": "https://medium.com/@jayphelps/backpressure-explained-the-flow-of-data-through-software-2350b3e77ce7",
+      "source": "Medium",
+      "en": {
+        "title": "Backpressure explained — the resisted flow of data through software",
+        "author": "Jay Phelps",
+        "opinion": "A great article that explains backpressure. The term is used when the process of turning input (data) into output meets resistance, which is usually caused by processing speed.\n\nIt has good examples and is worth reading whether you’re a frontend or a backend engineer. After finishing it, I asked Claude to make animations that explain backpressure and the ways to handle it from the article:\n\n:::demo problem\n\n:::demo control\n\n:::demo buffer\n\n:::demo drop\n\nBonus from extra reading and research: I found out that HTTP/2 has built-in flow control, which uses the first strategy (slowing the producer down).\n\n:::demo http2"
+      },
+      "ar": {
+        "author": "جاي فيلبس",
+        "opinion": "مقالة جميلة تشرح فكرة الـbackpressure أو الضغط المرتد. المصطلح يُستخدم لما تواجه عملية تحويل المدخلات (البيانات) إلى مخرجات مقاومة، واللي غالبًا تكون بسبب سرعة المعالجة.\n\nالمقالة فيها أمثلة جيدة وتستحق القراءة، سواء كنت frontend أو backend engineer. بعد ما خلصتها طلبت من Claude يسوي لي animations تشرح الـbackpressure وطرق التعامل معاه المذكورة في المقالة:\n\n:::demo problem\n\n:::demo control\n\n:::demo buffer\n\n:::demo drop\n\nنقطة إضافية من القراءة والبحث: اكتشفت أن HTTP/2 فيه flow control مدمج، ويستخدم الاستراتيجية الأولى (إبطاء المنتِج).\n\n:::demo http2"
+      }
+    }
+  ]
+}
