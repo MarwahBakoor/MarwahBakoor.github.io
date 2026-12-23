@@ -19,7 +19,7 @@ I have 4 workers looking for jobs. If each worker finds a job and then changes i
 
 The solution is to find the job and claim it in one statement:
 
-```
+```sql
 UPDATE classification_jobs
 SET status = 'processing', updated_at = ?
 WHERE ticket_id = (

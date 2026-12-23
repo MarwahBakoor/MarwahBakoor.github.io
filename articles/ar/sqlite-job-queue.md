@@ -19,7 +19,7 @@ summary: كيف استخدمت قاعدة البيانات نفسها كطابو
 
 الحل أن البحث والحجز يكونون في جملة وحدة:
 
-```
+```sql
 UPDATE classification_jobs
 SET status = 'processing', updated_at = ?
 WHERE ticket_id = (

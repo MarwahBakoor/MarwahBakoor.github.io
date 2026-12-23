@@ -213,6 +213,10 @@ footer{max-width:1440px;margin:0 auto;padding:clamp(64px,9vw,120px) var(--pad) 3
 .prose code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;direction:ltr;unicode-bidi:isolate}
 .code{position:relative;margin:0 0 1.3em}
 .code pre{direction:ltr;text-align:left;background:var(--wash);border-radius:14px;padding:46px 20px 20px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:0}
+.qk{color:light-dark(#0033b3,#7cb7ff);font-weight:600}
+.qs{color:light-dark(#a31515,#f0a07c)}
+.qn{color:light-dark(#08704a,#a5dc9a)}
+.qc{color:light-dark(#5c6370,#9aa3b2);font-style:italic}
 .code .copy{position:absolute;right:8px;top:6px;min-height:36px;padding:0 12px;border:0;border-radius:18px;background:var(--paper);color:var(--text);font:700 13px var(--fb),sans-serif;cursor:pointer}
 .next{display:block;margin-top:48px;padding:20px;border-radius:20px;background:var(--blk);color:var(--bi);text-decoration:none}
 .next strong{display:block;font-family:var(--fd),Impact,sans-serif;font-weight:400;font-size:clamp(24px,3vw,34px);line-height:var(--dlh);margin-top:6px}
@@ -482,9 +486,12 @@ function inl(s){const codes=[];s=s.replace(/`([^`]+)`/g,(m,c)=>{codes.push(c);re
      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>`<a href="${safeUrl(u)}">${t}</a>`)
      .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
   return s.replace(/\u0000(\d+)\u0000/g,(m,i)=>`<code>${esc(codes[+i])}</code>`)}
+const SQL_WORDS=/^(select|from|where|update|set|insert|into|values|delete|create|table|index|if|not|exists|null|primary|key|unique|check|default|order|by|group|having|limit|offset|returning|join|left|right|inner|outer|on|as|and|or|in|is|like|between|case|when|then|else|end|distinct|union|all|begin|commit|rollback|for|skip|locked|asc|desc|text|integer|real|blob|with)$/i;
+function sqlColors(t){return t.replace(/(--[^\n]*)|('(?:[^']|'')*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)|(\?)|([\s\S])/g,(m,c,s,n,w,q)=>{
+  const k=c?'c':s?'s':n||q?'n':w&&SQL_WORDS.test(w)?'k':'';return k?`<span class="q${k}">${esc(m)}</span>`:esc(m)})}
 function md(src){const L=src.replace(/\r/g,'').split('\n');let h='',i=0;const blockStart=/^(```|#{1,4}\s|>|\s*[-*]\s+|\s*\d+[.)]\s+)/;
   while(i<L.length){const l=L[i];let m;
-    if(/^```/.test(l)){const buf=[];i++;while(i<L.length&&!/^```/.test(L[i]))buf.push(L[i++]);i++;h+=`<pre><code>${esc(buf.join('\n'))}</code></pre>`;continue}
+    if(/^```/.test(l)){const buf=[],code=l.slice(3).trim().toLowerCase();i++;while(i<L.length&&!/^```/.test(L[i]))buf.push(L[i++]);i++;h+=`<pre><code>${code==='sql'?sqlColors(buf.join('\n')):esc(buf.join('\n'))}</code></pre>`;continue}
     if(m=l.match(/^(#{1,4})\s+(.*)/)){const n=m[1].length<=2?2:3;h+=`<h${n}>${inl(m[2])}</h${n}>`;i++;continue}
     if(/^\s*[-*]\s+/.test(l)){h+='<ul>';while(i<L.length&&/^\s*[-*]\s+/.test(L[i]))h+=`<li>${inl(L[i++].replace(/^\s*[-*]\s+/,''))}</li>`;h+='</ul>';continue}
     if(/^\s*\d+[.)]\s+/.test(l)){h+='<ol>';while(i<L.length&&/^\s*\d+[.)]\s+/.test(L[i]))h+=`<li>${inl(L[i++].replace(/^\s*\d+[.)]\s+/,''))}</li>`;h+='</ol>';continue}
