@@ -80,6 +80,22 @@ a{color:inherit}
 .plist button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:18px 0;border:0;border-bottom:3px solid var(--ink);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .plist .t{font-size:clamp(22px,3vw,36px)}
 .plist .tag.live{background:var(--blk);color:var(--bi);border-color:var(--blk)}
+.pgrid{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:28px}
+@media(min-width:760px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pcard{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:22px;border-radius:20px;background:var(--blk);color:var(--bi)}
+.pcard h3{font-size:clamp(24px,2.6vw,32px);text-wrap:balance}
+:root[lang=ar] .pcard h3{line-height:1.35}
+.pcard .st{font-weight:600;font-size:14px}
+.pcard .crow{margin-top:auto;padding-top:8px}
+.pcard .btn{min-height:44px;padding:0 18px;font-size:15px;border-color:var(--bi);background:var(--bi);color:var(--blk)}
+.pcard .btn.ghost{background:none;color:var(--bi)}
+.wake{order:1;flex-basis:100%;font-size:14px;line-height:1.45}
+.pcard :focus-visible{outline-color:var(--bi)}
+.sheet-card:focus{outline:none}
+.sheet-card dd{margin:2px 0 0}
+.sheet-card .crow{margin-top:22px}
+.sheet-card .btn{border-color:var(--text);background:var(--text);color:var(--paper)}
+.sheet-card h3{overflow-wrap:break-word}
 .pit.static{height:auto!important;display:flex;flex-wrap:wrap;gap:10px;padding:16px}
 .pit.static .it{position:static;visibility:visible;transform:none!important}
 
@@ -277,6 +293,11 @@ footer{max-width:1440px;margin:0 auto;padding:clamp(64px,9vw,120px) var(--pad) 3
     <div class="pit" id="pit1" aria-hidden="true"></div>
   </section>
 
+  <section class="sec" id="projects">
+    <h2 class="d" data-t="projects"></h2>
+    <ul class="pgrid" id="pgrid"></ul>
+  </section>
+
   <section class="sec" id="writing">
     <h2 class="d" data-t="writing"></h2>
     <p class="hint" id="wnote" style="margin-top:14px" hidden></p>
@@ -302,6 +323,7 @@ footer{max-width:1440px;margin:0 auto;padding:clamp(64px,9vw,120px) var(--pad) 3
 </main>
 <footer><span data-t="copyright"></span><span data-t="place"></span></footer>
 
+<div class="sheet" id="sheet" hidden><div class="sheet-bg"></div><div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="shTitle" tabindex="-1"></div></div>
 <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle" tabindex="-1"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
@@ -317,12 +339,20 @@ const SITE={
   tools:['Go','TypeScript','React','Node.js','Python','SQL','Next.js','React Native','GraphQL','CSS','Temporal','Grafana','Tailwind CSS','FastAPI']
 };
 const PROJECTS=[
-  {id:'smart-garden',kind:'AI + IoT',title:'Smart garden system',full:'AI-based self-sufficient system for optimizing gardening conditions',
-   line:'A self-sufficient system that uses AI to keep a garden’s growing conditions right.',stack:['Arduino','Flutter','Firebase','TensorFlow','Python','Dart']},
-  {id:'web-server',kind:'Systems',title:'Multithread web server',full:'Multithread Web Server',
-   line:'A Java web server that serves many requests at once across threads. A team project that I led.',stack:['Java','Git','GitHub','Team leadership']},
+  {id:'ticket-triage',kind:'Backend + AI',title:'Ticket triage service',full:'Ticket Triage Service',
+   line:'Takes in support tickets and sorts them in the background: category, priority and a one-line summary.',
+   problem:'A model can be slow, fail, or return broken output. None of that should block a request or lose a ticket.',
+   built:'A FastAPI service that saves each ticket straight away, and a pool of workers that classifies it afterwards. It also has a dashboard and an API reference. The model is a keyword stand-in for now, behind an interface a real LLM can plug into.',
+   hard:'Using the database as the queue. A worker finds and claims a ticket in one SQL statement, so two workers never take the same one. Tickets interrupted by a restart go back in line.',
+   stack:['Python','FastAPI','SQLite','JavaScript'],links:[['demo','https://ticket-triage-service-6tk9.onrender.com/app/'],['code','https://github.com/MarwahBakoor/ticket-triage-service']],sleeps:true},
+  {id:'web-server',kind:'Systems',title:'Multithreaded web server',full:'Multithreaded Web Server',
+   line:'A Java web server that serves many requests at once across threads. A team project that I led.',
+   problem:'A single-thread server makes every visitor wait for the one before them.',
+   built:'A thread pool with a shared request buffer, rules for what happens when the buffer is full, and a log of server activity.',
+   hard:'Keeping threads in step without deadlock or busy waiting. We used semaphores, plus a monitor thread that replaces any worker that dies.',
+   stack:['Java','Git','Team leadership'],links:[['code','https://github.com/Unstoppable-SDP/web-server']]},
   {id:'ips-website',kind:'Web',title:'IPS company website',full:'Integrated Power Solutions: IPS Company Website',
-   line:'The company website for Integrated Power Solutions, from planning to launch.',stack:['WordPress','CSS','Project planning']}
+   line:'The company website for Integrated Power Solutions, from planning to launch.',stack:['WordPress','CSS','Project planning'],links:[]}
 ];
 const EXPERIENCE=[
   {start:'2024-07',end:null,dates:'Jul 2024 – now',role:'Software engineer',org:'Mozn, FOCAL',place:'Riyadh',points:[
@@ -353,12 +383,20 @@ const SITE={
   tools:['Go','TypeScript','React','Node.js','Python','SQL','Next.js','React Native','GraphQL','CSS','Temporal','Grafana','Tailwind CSS','FastAPI']
 };
 const PROJECTS=[
-  {id:'smart-garden',kind:'AI + IoT',title:'نظام الحديقة الذكية',full:'نظام ذاتي الاكتفاء قائم على الذكاء الاصطناعي لتحسين ظروف الزراعة',
-   line:'نظام مستقل يستخدم الذكاء الاصطناعي ليحافظ على ظروف نمو مناسبة للنباتات.',stack:['Arduino','Flutter','Firebase','TensorFlow','Python','Dart']},
-  {id:'web-server',kind:'Systems',title:'Multithread web server',full:'خادم ويب متعدد الـthreads',
-   line:'خادم ويب بلغة Java يخدم طلبات كثيرة في الوقت نفسه عبر عدة threads. مشروع جماعي توليت قيادته.',stack:['Java','Git','GitHub','Team leadership']},
-  {id:'ips-website',kind:'Web',title:'موقع شركة IPS',full:'موقع شركة Integrated Power Solutions',
-   line:'الموقع الرسمي لشركة Integrated Power Solutions، من التخطيط حتى الإطلاق.',stack:['WordPress','CSS','Project planning']}
+  {id:'ticket-triage',kind:'Backend + AI',title:'خدمة فرز التذاكر',full:'خدمة فرز تذاكر الدعم',
+   line:'تستقبل تذاكر الدعم وتصنّفها في الخلفية: الفئة والأولوية وملخص من سطر واحد.',
+   problem:'قد يتأخر النموذج أو يفشل أو يعيد ناتجًا معطوبًا، ولا ينبغي أن يعطّل ذلك أي طلب أو يضيّع تذكرة.',
+   built:'خدمة FastAPI تحفظ كل تذكرة فورًا، ومجموعة workers تصنّفها بعد ذلك، مع لوحة متابعة وتوثيق للـAPI. النموذج حاليًا بديل بسيط يعتمد على الكلمات المفتاحية، خلف واجهة يمكن وصلها بـLLM حقيقي.',
+   hard:'استخدام قاعدة البيانات نفسها كطابور. يجد الـworker التذكرة ويحجزها في جملة SQL واحدة، فلا يأخذ اثنان التذكرة نفسها. والتذاكر التي يقطعها إعادة التشغيل تعود إلى الطابور.',
+   stack:['Python','FastAPI','SQLite','JavaScript'],links:[['demo','https://ticket-triage-service-6tk9.onrender.com/app/'],['code','https://github.com/MarwahBakoor/ticket-triage-service']],sleeps:true},
+  {id:'web-server',kind:'أنظمة',title:'خادم ويب متعدد الـthreads',full:'خادم ويب متعدد الـthreads',
+   line:'خادم ويب بلغة Java يخدم طلبات كثيرة في الوقت نفسه عبر عدة threads. مشروع جماعي توليت قيادته.',
+   problem:'الخادم ذو الـthread الواحد يجعل كل زائر ينتظر من سبقه.',
+   built:'‏thread pool مع مخزن مشترك للطلبات، وقواعد لما يحدث حين يمتلئ المخزن، وسجل لنشاط الخادم.',
+   hard:'تنسيق الـthreads دون deadlock أو busy waiting. استخدمنا semaphores مع thread للمراقبة يستبدل أي worker يتوقف.',
+   stack:['Java','Git','Team leadership'],links:[['code','https://github.com/Unstoppable-SDP/web-server']]},
+  {id:'ips-website',kind:'ويب',title:'موقع شركة IPS',full:'موقع شركة Integrated Power Solutions',
+   line:'الموقع الرسمي لشركة Integrated Power Solutions، من التخطيط حتى الإطلاق.',stack:['WordPress','CSS','Project planning'],links:[]}
 ];
 const EXPERIENCE=[
   {start:'2024-07',end:null,dates:'يوليو 2024 – الآن',role:'مهندسة برمجيات',org:'Mozn، منصة FOCAL',place:'الرياض',points:[
@@ -391,7 +429,7 @@ const UI={
    writingNote:'These articles are placeholders until the real ones are written.',navLabel:'Main',work:'Work',writing:'Writing',about:'About',contact:'Contact',switchTo:'العربية',switchLang:'ar',
    drop:'Drop it again',grab:'Grab a block. Throw it if you like.',workHint:'Each block is a project. Tap one to open it.',asList:'Show as a list',asBlocks:'Show as blocks',
    copyMail:'Copy email',copied:'Copied',copyFail:'Select the address to copy',copy:'Copy',copyText:'Select to copy',copyright:'© 2026 Marwah Bakoor',
-   sample:'Projects, articles and links here are samples to swap for your own.',close:'Close',problem:'Problem',built:'What I built',learned:'What I learned',
+   sample:'Projects, articles and links here are samples to swap for your own.',close:'Close',projects:'Projects',details:'How it works',code:'See the code',live:'Live demo',wake:'The demo sleeps when nobody is using it, so the first load can take about a minute.',play:g=>`Play ${g}`,hard:'The hard part',problem:'The problem',built:'What I built',learned:'What I learned',
    back:'Back',next:'Next article',open:'open details',
    reads:'Recent reads',readsIntro:'What I\u2019ve been reading lately, and what I thought of it.',readsFilter:'Show',all:'All',books:'Books',articles:'Articles',book:'Book',article:'Article',
    readingNow:'Reading now',noneOfType:'Nothing here yet.',showMore:n=>`Show more (${n} left)`,showing:(a,b)=>`Showing ${a} of ${b}`,
@@ -404,7 +442,7 @@ const UI={
    writingNote:'هذه المقالات أمثلة مؤقتة إلى حين كتابة المقالات الحقيقية.',navLabel:'القائمة الرئيسية',work:'العمل',writing:'الكتابة',about:'نبذة',contact:'تواصل',switchTo:'English',switchLang:'en',
    drop:'أسقطها من جديد',grab:'أمسك قطعة وارمِها إن أحببت.',workHint:'كل قطعة مشروع. انقر عليها لتفتحها.',asList:'اعرضها كقائمة',asBlocks:'اعرضها كقطع',
    copyMail:'انسخ البريد',copied:'تم النسخ',copyFail:'حدّد العنوان لنسخه',copy:'نسخ',copyText:'حدّد النص لنسخه',copyright:'© 2026 مروة',
-   sample:'المشاريع والمقالات والروابط هنا أمثلة للاستبدال بمحتوى حقيقي.',close:'إغلاق',problem:'المشكلة',built:'ما بنيته',learned:'ما تعلمته',
+   sample:'المشاريع والمقالات والروابط هنا أمثلة للاستبدال بمحتوى حقيقي.',close:'إغلاق',projects:'مشاريعي',details:'كيف يعمل',code:'شاهد الكود',live:'جرّبه مباشرة',wake:'تنام النسخة التجريبية حين لا يستخدمها أحد، فقد يستغرق أول تحميل نحو دقيقة.',play:g=>`العب ${g}`,hard:'الجزء الصعب',problem:'المشكلة',built:'ما بنيته',learned:'ما تعلمته',
    back:'رجوع',next:'المقال التالي',open:'افتح التفاصيل',
    reads:'قراءاتي الأخيرة',readsIntro:'ما قرأته مؤخرًا، ورأيي فيه.',readsFilter:'اعرض',all:'الكل',books:'كتب',articles:'مقالات',book:'كتاب',article:'مقال',
    readingNow:'أقرؤه الآن',noneOfType:'لا شيء هنا بعد.',showMore:n=>`اعرض المزيد (${n} متبقية)`,showing:(a,b)=>`يظهر ${a} من ${b}`,
@@ -715,6 +753,7 @@ function buildPits(){
   pit1.classList.remove('static');
   pit1.innerHTML=letters.map(ch=>`<div class="it tile d">${ch}</div>`).join('')+C.SITE.tools.map(t=>`<div class="it chip">${esc(t)}</div>`).join('');
   pits=[Pit(pit1,{ordered:true,rtl:lang==='ar',stagger:120,radius:it=>it.tile?it.h*.18:it.h/2,density:.0018})];
+  renderProjects();
 }
 function setLang(l,first){
   lang=l;C=l==='ar'?AR:EN;T=UI[l];
@@ -724,6 +763,31 @@ function setLang(l,first){
   if(first)go();else requestAnimationFrame(()=>(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go));
 }
 $('#lang').addEventListener('click',()=>setLang(lang==='en'?'ar':'en'));
+
+/* ---------- projects ---------- */
+const pgrid=$('#pgrid'),sheet=$('#sheet'),card=sheet.querySelector('.sheet-card');
+let shBack=null;
+const projLinks=p=>p.links.map(([k,u])=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${k==='demo'?T.live:k==='code'?T.code:esc(T.play(k))}</a>`).join('')+(p.sleeps?`<p class="wake">${T.wake}</p>`:'');
+function renderProjects(){
+  pgrid.innerHTML=C.PROJECTS.map((p,i)=>`<li class="pcard"><span class="tag">${esc(p.kind)}</span><h3 class="d">${esc(p.title)}</h3><p>${esc(p.line)}</p><p class="st">${p.stack.map(x=>`<bdi>${esc(x)}</bdi>`).join(T.sep)}</p>${p.problem||p.links.length?`<div class="crow">${projLinks(p)}${p.problem?`<button class="btn ghost" data-i="${i}" aria-label="${esc(T.details+': '+p.title)}">${T.details}</button>`:''}</div>`:''}</li>`).join('');
+  pgrid.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>openProject(C.PROJECTS[+b.dataset.i],b)));
+}
+function openProject(p,from){
+  shBack=from;
+  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
+  card.innerHTML=`<button class="x">${T.close}</button><span class="tag">${esc(p.kind)}</span><h3 class="d" id="shTitle">${esc(p.title)}</h3><p>${esc(p.line)}</p>
+<dl>${row(T.problem,p.problem)}${row(T.built,p.built)}${row(T.hard,p.hard)}</dl>
+<p class="lbl" style="margin-top:0">${T.builtWith}</p><div class="chips">${p.stack.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
+${p.links.length?`<div class="crow">${projLinks(p)}</div>`:''}`;
+  card.querySelector('.x').addEventListener('click',closeProject);
+  sheet.hidden=false;card.scrollTop=0;root.classList.add('lock');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sheet.classList.add('in')));card.focus({preventScroll:true});
+}
+function closeProject(){if(sheet.hidden)return;sheet.classList.remove('in');root.classList.remove('lock');setTimeout(()=>{sheet.hidden=true},RM?0:300);if(shBack&&shBack.isConnected)shBack.focus({preventScroll:true})}
+sheet.querySelector('.sheet-bg').addEventListener('click',closeProject);
+sheet.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeProject();return}
+  if(e.key!=='Tab')return;const f=[...card.querySelectorAll('a,button')],a=document.activeElement;
+  if(e.shiftKey&&(a===f[0]||a===card)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}});
 
 /* ---------- reader ---------- */
 const reader=$('#reader');
