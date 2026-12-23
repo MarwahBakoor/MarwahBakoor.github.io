@@ -2,36 +2,22 @@
 title: Using SQLite as a job queue
 date: 2026-12-23
 topic: Backend
-summary: One SQL statement stops two workers taking the same job. Restarts and retries need a little more.
+summary: How I used the database itself as a job queue, without Redis.
 ---
 
-My ticket triage service takes in a support ticket and asks a model to sort it. The model can take seconds, or fail, so that work can't happen inside the request. It has to go on a queue.
+A job queue is used when you have work that takes time and you don't want the user to wait for it. In my [Ticket Triage](https://github.com/MarwahBakoor/ticket-triage-service) project, every ticket needs a model to classify it. The model can be slow or fail, so the classification happens in the background.
 
-The usual answer is Redis or RabbitMQ. I was already storing the tickets in SQLite, so I used that as the queue too.
+Redis or RabbitMQ is usually used for this, but the tickets were already stored in SQLite, so I used it as the queue too.
 
-## The queue is a table
+## The idea
 
-Every ticket gets one row in a jobs table:
+Each ticket has a row in a jobs table with its status: `pending`, `processing`, `classified` or `failed`. The ticket and its job are saved in the same transaction, so one is never saved without the other.
 
-```
-CREATE TABLE classification_jobs (
-    ticket_id TEXT PRIMARY KEY,
-    status TEXT NOT NULL,      -- pending, processing, classified, failed
-    attempts INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-)
-```
+## The problem: two workers take the same ticket
 
-The ticket and its job are saved in the same transaction. That is the best part of keeping both in one database: a ticket can't be saved without its job, and a job can't exist without its ticket. With a separate queue, a crash between the two writes can lose one of them.
+I have 4 workers looking for jobs. If each worker finds a job and then changes its status, two of them can find the same ticket before the status changes, and it gets classified twice.
 
-## Two workers, one ticket
-
-Four workers look for pending jobs. The obvious way to take one has two steps: find a pending job, then mark it as processing.
-
-The bug is in the gap between them. Worker A finds ticket 7. Before A marks it, worker B looks and finds ticket 7 too. Now both are classifying it, and with a paid model you pay twice.
-
-The fix is to have no gap. Finding and claiming become one statement:
+The solution is to find the job and claim it in one statement:
 
 ```
 UPDATE classification_jobs
@@ -45,25 +31,14 @@ WHERE ticket_id = (
 RETURNING ticket_id
 ```
 
-SQLite lets only one connection write at a time. So while one worker runs this, the others wait. When their turn comes, ticket 7 is no longer pending and they get the next one. `RETURNING` hands back the id, so there is no second query to get wrong.
+SQLite allows one write at a time, so the second worker waits, and when its turn comes it takes the next ticket.
 
-## What happens after a restart
+## If the service stops
 
-If the process stops halfway, some jobs are left marked as processing, and nobody is working on them.
+Jobs that were `processing` go back to `pending` as soon as the service starts again. If the classification fails, each ticket gets 3 attempts, and the reason for each failure is saved.
 
-When the service starts, and before any worker runs, it moves every processing job back to pending. That is safe because there is only one process: if it is just starting, nothing else can be working on those jobs. The runs that were cut off are recorded as failed, so the history stays honest.
+## When should you use it?
 
-## Retries
+It is a good fit if you have one service on one machine and not too many jobs. If you have more than one machine or a lot of writes, it is better to use something else.
 
-A job gets three attempts, with a wait of one second and then two. Each attempt is its own row in a runs table, with the reason it failed. When a ticket ends up as failed, I can see what happened each time and not only the last time.
-
-## Where it stops working
-
-- **More than one machine.** SQLite is a file on one disk. The restart trick also assumes a single process.
-- **A lot of writes.** One writer at a time is fine for support tickets. It isn't for thousands of jobs a second.
-- **Instant pickup.** Idle workers check once a second, so a new ticket can wait that long.
-- **A job that crashes the process.** An interrupted attempt isn't counted, so a job that always brings the service down would be tried again after every restart. Counting the attempt when it starts would fix that.
-
-If I needed more than one machine, I'd move to Postgres and keep the same design. It has `FOR UPDATE SKIP LOCKED`, which lets workers skip jobs that others are taking, without waiting.
-
-For one service on one machine, a table and one careful statement were enough. The code is [on GitHub](https://github.com/MarwahBakoor/ticket-triage-service).
+Bonus: Postgres has `FOR UPDATE SKIP LOCKED`, which does the same idea without the workers waiting for each other.
